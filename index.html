@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love System 💖</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Courier New', monospace;
+    text-align:center;
+    background:linear-gradient(135deg,#ffb6c1,#ff69b4,#ff85a2);
+    background-size:400% 400%;
+    animation:bgmove 12s ease infinite;
+    overflow:hidden;
+    color:white;
+}
+
+@keyframes bgmove{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+#loading{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+#main{display:none;padding:20px;}
+
+.question-box{
+    background:white;
+    color:#ff4b6e;
+    padding:20px;
+    border-radius:20px;
+    max-width:350px;
+    margin:auto;
+}
+
+button{
+    padding:10px 20px;
+    margin:10px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.option{background:#ff4b6e;color:white;}
+#noBtn{background:white;color:#ff4b6e;position:absolute;}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    pointer-events:none;
+}
+
+/* SURAT */
+.letter{
+    background:#fff0f5;
+    color:#ff1493;
+    padding:25px;
+    border-radius:15px;
+    max-width:350px;
+    margin:20px auto;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    display:none;
+    animation:openLetter 1s ease forwards;
+}
+
+@keyframes openLetter{
+    from{transform:scaleY(0);}
+    to{transform:scaleY(1);}
+}
+
+.love{
+    position:fixed;
+    top:-10px;
+    font-size:24px;
+    animation:fall linear forwards;
+}
+
+@keyframes fall{
+    to{transform:translateY(100vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+<div id="loadingText"></div>
+</div>
+
+<div id="main">
+<h2>Happy 2nd Anniversary 💕</h2>
+<h3>Winda Claudia Febrianti</h3>
+<p id="days"></p>
+<h3>Skor Kamu: <span id="score">0</span> / 100 💯</h3>
+
+<div class="question-box">
+<h3 id="question"></h3>
+<div id="options"></div>
+</div>
+
+<div class="letter" id="finalLetter">
+<p id="letterText"></p>
+</div>
+
+<h3 id="ending"></h3>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<audio id="beep">
+<source src="https://www.soundjay.com/button/beep-07.wav">
+</audio>
+
+<script>
+/* HITUNG HARI */
+const startDate=new Date("2024-10-25T00:00:00");
+const today=new Date();
+const diffDays=Math.floor((today-startDate)/(1000*60*60*24));
+document.getElementById("days").innerHTML=
+"Kita sudah bersama selama <b>"+diffDays+" hari</b> ❤️";
+
+/* LOADING */
+let loadMsg=[
+"Initializing love system...",
+"Loading memories...",
+"Connecting to love server..."
+];
+let i=0;
+function loadingAnim(){
+if(i<loadMsg.length){
+document.getElementById("loadingText").innerHTML=loadMsg[i];
+i++;
+setTimeout(loadingAnim,1500);
+}else{
+document.getElementById("loading").style.display="none";
+document.getElementById("main").style.display="block";
+loadQuestion();
+}
+}
+loadingAnim();
+
+/* QUIZ */
+const quiz=[
+{q:"Dimana tempat pertama kali jalan?",a:["Mall","Tukang Pecel","Cafe","Bioskop"],correct:"Tukang Pecel"},
+{q:"Siapa yang gengsian?",a:["Raihan","Winda","Jeno","Temen Kamu"],correct:"Winda"},
+{q:"Siapa yang lebih ganteng dari Jeno?",a:["Raihan Nadir Widodo","Tetangga","Artis Korea","Gak Ada"],correct:"Raihan Nadir Widodo"},
+{q:"Siapa orang paling ganteng?",a:["Raihan Nadir Widodo","Jeno","Pacarnya Jeno","Google"],correct:"Raihan Nadir Widodo"},
+{q:"Apakah kamu mau sama aku terus?",a:["YES 💕","NO 😝"],correct:"YES 💕",final:true}
+];
+
+let current=0;
+let score=0;
+
+function loadQuestion(){
+const q=quiz[current];
+document.getElementById("question").innerText=q.q;
+const optionsDiv=document.getElementById("options");
+optionsDiv.innerHTML="";
+
+q.a.forEach(opt=>{
+let btn=document.createElement("button");
+btn.innerText=opt;
+btn.classList.add("option");
+
+if(q.final && opt==="NO 😝"){
+btn.id="noBtn";
+btn.onmouseover=moveNo;
+}else{
+btn.onclick=()=>checkAnswer(opt);
+}
+optionsDiv.appendChild(btn);
+});
+}
+
+function checkAnswer(answer){
+if(answer===quiz[current].correct){
+score+=25;
+document.getElementById("score").innerText=score;
+
+if(quiz[current].final){
+endProgram();
+}else{
+alert("Benarrr sayangg 💖");
+current++;
+loadQuestion();
+}
+}else{
+alert("Salahhh 😜 coba lagi yaa");
+}
+}
+
+function moveNo(){
+const btn=document.getElementById("noBtn");
+btn.style.top=Math.random()*70+"%";
+btn.style.left=Math.random()*70+"%";
+}
+
+/* END */
+function endProgram(){
+document.querySelector(".question-box").style.display="none";
+document.getElementById("finalLetter").style.display="block";
+
+let message="Makasih ya sayangkuu udah mau sama aku terus. Aku bersyukur banget bisa sama kamu. Kamu sumber kebahagiaan aku ❤️\n\nProgram selesai, tapi cintaku tidak akan pernah selesai ❤️\n\nThe program is finished, but my love for you never ends.";
+
+let index=0;
+function typeEffect(){
+if(index<message.length){
+document.getElementById("letterText").innerHTML+=message.charAt(index);
+document.getElementById("beep").play();
+index++;
+setTimeout(typeEffect,40);
+}else{
+startConfetti();
+loveRain();
+}
+}
+typeEffect();
+}
+
+/* LOVE RAIN */
+function loveRain(){
+for(let i=0;i<40;i++){
+let love=document.createElement("div");
+love.classList.add("love");
+love.innerHTML="❤️";
+love.style.left=Math.random()*100+"vw";
+love.style.animationDuration=(Math.random()*2+3)+"s";
+document.body.appendChild(love);
+setTimeout(()=>{love.remove();},5000);
+}
+}
+
+/* CONFETTI */
+const canvas=document.getElementById("confetti");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+let pieces=[];
+function startConfetti(){
+for(let i=0;i<120;i++){
+pieces.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*6+4});
+}
+drawConfetti();
+}
+function drawConfetti(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="white";
+pieces.forEach(p=>{
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fill();
+p.y+=3;
+if(p.y>canvas.height)p.y=0;
+});
+requestAnimationFrame(drawConfetti);
+}
+</script>
+
+</body>
+</html>
